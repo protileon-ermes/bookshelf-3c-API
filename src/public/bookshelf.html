@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BookShelf</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f7f5f0;
+    --surface: #ffffff;
+    --border: #e4e0d8;
+    --text: #1a1814;
+    --muted: #7a7570;
+    --accent: #2d5a3d;
+    --accent-light: #edf4ef;
+    --danger: #a03030;
+    --danger-light: #fdf0f0;
+    --radius: 8px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    font-weight: 400;
+    letter-spacing: -0.3px;
+  }
+
+  nav { display: flex; gap: 4px; }
+
+  nav button {
+    background: none;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all .15s;
+  }
+
+  nav button.active, nav button:hover {
+    background: var(--accent-light);
+    color: var(--accent);
+  }
+
+  main { max-width: 860px; margin: 0 auto; padding: 2rem; }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+  }
+
+  .page-header h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    font-weight: 400;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all .15s;
+    font-weight: 500;
+  }
+
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { opacity: .88; }
+
+  .btn-ghost {
+    background: none;
+    border-color: var(--border);
+    color: var(--muted);
+  }
+  .btn-ghost:hover { border-color: var(--text); color: var(--text); }
+
+  .btn-danger { background: var(--danger-light); color: var(--danger); border-color: #f0d0d0; }
+  .btn-danger:hover { background: #fbe0e0; }
+
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin-bottom: .75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    transition: border-color .15s;
+  }
+  .card:hover { border-color: #c8c4bc; }
+
+  .card-info { flex: 1; min-width: 0; }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .card-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .card-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+  /* Badge */
+  .badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+  .badge-to_read   { background: #f0ede6; color: #7a6e55; }
+  .badge-reading   { background: #e8f0fc; color: #2a55a0; }
+  .badge-finished  { background: var(--accent-light); color: var(--accent); }
+
+  /* Stars */
+  .stars { color: #c8a44a; font-size: 13px; }
+
+  /* Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.35);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 1.5rem;
+    width: 100%;
+    max-width: 440px;
+    margin: 1rem;
+  }
+
+  .modal h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    font-weight: 400;
+    margin-bottom: 1.25rem;
+  }
+
+  /* Form */
+  .form-group { margin-bottom: 1rem; }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+
+  input, select, textarea {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-family: inherit;
+    background: var(--bg);
+    color: var(--text);
+    transition: border-color .15s;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 72px; }
+
+  .modal-footer {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 1.25rem;
+  }
+
+  /* Empty */
+  .empty {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    background: var(--text);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all .2s;
+    z-index: 300;
+    pointer-events: none;
+  }
+  #toast.show { opacity: 1; transform: translateY(0); }
+
+  .loading { text-align: center; padding: 2rem; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>BookShelf</h1>
+  <nav>
+    <button class="active" onclick="showPage('genres')">Gêneros</button>
+    <button onclick="showPage('books')">Livros</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- GENRES PAGE -->
+  <div id="page-genres" class="page active">
+    <div class="page-header">
+      <h2>Gêneros</h2>
+      <button class="btn btn-primary" onclick="openGenreModal()">+ Novo gênero</button>
+    </div>
+    <div id="genres-list"><div class="loading">Carregando...</div></div>
+  </div>
+
+  <!-- BOOKS PAGE -->
+  <div id="page-books" class="page">
+    <div class="page-header">
+      <h2>Livros</h2>
+      <button class="btn btn-primary" onclick="openBookModal()">+ Novo livro</button>
+    </div>
+    <div id="books-list"><div class="loading">Carregando...</div></div>
+  </div>
+
+</main>
+
+<!-- GENRE MODAL -->
+<div class="modal-overlay" id="genre-modal">
+  <div class="modal">
+    <h3 id="genre-modal-title">Novo gênero</h3>
+    <input type="hidden" id="genre-id">
+    <div class="form-group">
+      <label>Nome</label>
+      <input type="text" id="genre-name" placeholder="Ex: Ficção Científica">
+    </div>
+    <div class="form-group">
+      <label>Descrição <span style="font-weight:400;color:#bbb">(opcional)</span></label>
+      <textarea id="genre-desc" placeholder="Breve descrição do gênero..."></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('genre-modal')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveGenre()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- BOOK MODAL -->
+<div class="modal-overlay" id="book-modal">
+  <div class="modal">
+    <h3 id="book-modal-title">Novo livro</h3>
+    <input type="hidden" id="book-id">
+    <div class="form-group">
+      <label>Título</label>
+      <input type="text" id="book-title" placeholder="Título do livro">
+    </div>
+    <div class="form-group">
+      <label>Autor</label>
+      <input type="text" id="book-author" placeholder="Nome do autor">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-group">
+        <label>Gênero</label>
+        <select id="book-genre"></select>
+      </div>
+      <div class="form-group">
+        <label>Páginas <span style="font-weight:400;color:#bbb">(opcional)</span></label>
+        <input type="number" id="book-pages" placeholder="Ex: 320">
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="book-status">
+          <option value="to_read">Para ler</option>
+          <option value="reading">Lendo</option>
+          <option value="finished">Terminado</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Avaliação <span style="font-weight:400;color:#bbb">(1-5)</span></label>
+        <input type="number" id="book-rating" placeholder="Ex: 4" min="1" max="5">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('book-modal')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveBook()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  const API = 'http://localhost:8000/api';
+
+  // ── Navigation ──────────────────────────────────────────────
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    event.target.classList.add('active');
+    if (name === 'genres') loadGenres();
+    else loadBooks();
+  }
+
+  // ── Toast ────────────────────────────────────────────────────
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  // ── Modal ────────────────────────────────────────────────────
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  document.querySelectorAll('.modal-overlay').forEach(o => {
+    o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+  });
+
+  // ── Stars helper ─────────────────────────────────────────────
+  function stars(n) {
+    if (!n) return '';
+    return '<span class="stars">' + '★'.repeat(n) + '☆'.repeat(5 - n) + '</span>';
+  }
+
+  // ── Status label ─────────────────────────────────────────────
+  const statusLabel = { to_read: 'Para ler', reading: 'Lendo', finished: 'Terminado' };
+
+  // ══════════════════════════════════════════════════════════════
+  // GENRES
+  // ══════════════════════════════════════════════════════════════
+  let genres = [];
+
+  async function loadGenres() {
+    const el = document.getElementById('genres-list');
+    el.innerHTML = '<div class="loading">Carregando...</div>';
+    try {
+      const res = await fetch(API + '/genres');
+      genres = await res.json();
+      renderGenres();
+    } catch {
+      el.innerHTML = '<div class="empty">Erro ao conectar com a API.</div>';
+    }
+  }
+
+  function renderGenres() {
+    const el = document.getElementById('genres-list');
+    if (!genres.length) {
+      el.innerHTML = '<div class="empty">Nenhum gênero cadastrado ainda.</div>';
+      return;
+    }
+    el.innerHTML = genres.map(g => `
+      <div class="card">
+        <div class="card-info">
+          <div class="card-title">${g.name}</div>
+          ${g.description ? `<div class="card-sub">${g.description}</div>` : ''}
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-ghost btn-sm" onclick="editGenre(${g.id})">Editar</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteGenre(${g.id}, '${g.name}')">Excluir</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function openGenreModal(genre = null) {
+    document.getElementById('genre-modal-title').textContent = genre ? 'Editar gênero' : 'Novo gênero';
+    document.getElementById('genre-id').value = genre ? genre.id : '';
+    document.getElementById('genre-name').value = genre ? genre.name : '';
+    document.getElementById('genre-desc').value = genre ? (genre.description || '') : '';
+    document.getElementById('genre-modal').classList.add('open');
+    setTimeout(() => document.getElementById('genre-name').focus(), 50);
+  }
+
+  function editGenre(id) {
+    openGenreModal(genres.find(g => g.id === id));
+  }
+
+  async function saveGenre() {
+    const id   = document.getElementById('genre-id').value;
+    const name = document.getElementById('genre-name').value.trim();
+    const desc = document.getElementById('genre-desc').value.trim();
+    if (!name) { alert('Nome é obrigatório.'); return; }
+
+    const method = id ? 'PUT' : 'POST';
+    const url    = id ? `${API}/genres/${id}` : `${API}/genres`;
+
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, description: desc || null }),
+      });
+      if (!res.ok) throw new Error();
+      closeModal('genre-modal');
+      toast(id ? 'Gênero atualizado!' : 'Gênero criado!');
+      loadGenres();
+    } catch {
+      alert('Erro ao salvar gênero.');
+    }
+  }
+
+  async function deleteGenre(id, name) {
+    if (!confirm(`Excluir "${name}"? Os livros deste gênero também serão removidos.`)) return;
+    try {
+      await fetch(`${API}/genres/${id}`, { method: 'DELETE' });
+      toast('Gênero excluído.');
+      loadGenres();
+    } catch {
+      alert('Erro ao excluir gênero.');
+    }
+  }
+
+  // ══════════════════════════════════════════════════════════════
+  // BOOKS
+  // ══════════════════════════════════════════════════════════════
+  let books = [];
+
+  async function loadBooks() {
+    const el = document.getElementById('books-list');
+    el.innerHTML = '<div class="loading">Carregando...</div>';
+    try {
+      const [bRes, gRes] = await Promise.all([
+        fetch(API + '/books'),
+        fetch(API + '/genres'),
+      ]);
+      books  = await bRes.json();
+      genres = await gRes.json();
+      renderBooks();
+    } catch {
+      el.innerHTML = '<div class="empty">Erro ao conectar com a API.</div>';
+    }
+  }
+
+  function renderBooks() {
+    const el = document.getElementById('books-list');
+    if (!books.length) {
+      el.innerHTML = '<div class="empty">Nenhum livro cadastrado ainda.</div>';
+      return;
+    }
+    el.innerHTML = books.map(b => `
+      <div class="card">
+        <div class="card-info">
+          <div class="card-title">${b.title}</div>
+          <div class="card-sub">${b.author} · ${b.genre ? b.genre.name : '—'}${b.pages ? ' · ' + b.pages + ' págs.' : ''} ${stars(b.rating)}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+          <span class="badge badge-${b.status}">${statusLabel[b.status]}</span>
+          <div class="card-actions">
+            <button class="btn btn-ghost btn-sm" onclick="editBook(${b.id})">Editar</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteBook(${b.id}, '${b.title.replace(/'/g,"\\'")}')">Excluir</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function openBookModal(book = null) {
+    document.getElementById('book-modal-title').textContent = book ? 'Editar livro' : 'Novo livro';
+    document.getElementById('book-id').value     = book ? book.id : '';
+    document.getElementById('book-title').value  = book ? book.title : '';
+    document.getElementById('book-author').value = book ? book.author : '';
+    document.getElementById('book-pages').value  = book ? (book.pages || '') : '';
+    document.getElementById('book-status').value = book ? book.status : 'to_read';
+    document.getElementById('book-rating').value = book ? (book.rating || '') : '';
+
+    const sel = document.getElementById('book-genre');
+    sel.innerHTML = genres.map(g =>
+      `<option value="${g.id}" ${book && book.genre_id === g.id ? 'selected' : ''}>${g.name}</option>`
+    ).join('');
+
+    document.getElementById('book-modal').classList.add('open');
+    setTimeout(() => document.getElementById('book-title').focus(), 50);
+  }
+
+  async function editBook(id) {
+    if (!genres.length) {
+      const res = await fetch(API + '/genres');
+      genres = await res.json();
+    }
+    openBookModal(books.find(b => b.id === id));
+  }
+
+  async function saveBook() {
+    const id     = document.getElementById('book-id').value;
+    const title  = document.getElementById('book-title').value.trim();
+    const author = document.getElementById('book-author').value.trim();
+    const genre_id = document.getElementById('book-genre').value;
+    const pages  = document.getElementById('book-pages').value;
+    const status = document.getElementById('book-status').value;
+    const rating = document.getElementById('book-rating').value;
+
+    if (!title || !author) { alert('Título e autor são obrigatórios.'); return; }
+
+    const method = id ? 'PUT' : 'POST';
+    const url    = id ? `${API}/books/${id}` : `${API}/books`;
+
+    const body = {
+      title, author, genre_id: Number(genre_id), status,
+      pages:  pages  ? Number(pages)  : null,
+      rating: rating ? Number(rating) : null,
+    };
+
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) throw new Error();
+      closeModal('book-modal');
+      toast(id ? 'Livro atualizado!' : 'Livro adicionado!');
+      loadBooks();
+    } catch {
+      alert('Erro ao salvar livro.');
+    }
+  }
+
+  async function deleteBook(id, title) {
+    if (!confirm(`Excluir "${title}"?`)) return;
+    try {
+      await fetch(`${API}/books/${id}`, { method: 'DELETE' });
+      toast('Livro excluído.');
+      loadBooks();
+    } catch {
+      alert('Erro ao excluir livro.');
+    }
+  }
+
+  // ── Init ─────────────────────────────────────────────────────
+  loadGenres();
+</script>
+</body>
+</html>
